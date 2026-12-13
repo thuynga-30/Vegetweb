@@ -43,7 +43,7 @@ lerna-debug.log*
 .env.local
 .env.*
 !.env.example
-
+certs/
 # temp directory
 .temp
 .tmp

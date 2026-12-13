@@ -13,9 +13,16 @@ async function bootstrap() {
     }),
   );
 
-  app.enableCors({ origin: true, credentials: true });
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
 
-  await app.listen(3000, '0.0.0.0');
+  const port = Number(process.env.PORT || 3000);
+
+  await app.listen(port, "0.0.0.0");
+
+  console.log(`Backend is running at http://0.0.0.0:${port}`);
 }
 
 bootstrap();

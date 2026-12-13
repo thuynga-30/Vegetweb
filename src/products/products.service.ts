@@ -1,6 +1,6 @@
 import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Brackets, Repository } from 'typeorm';
 import { Product } from './entities/product.entity';
 import { Batch } from '../batch/entities/batch.entity';
 import { GetProductsDto } from './dto/get-products.dto';
@@ -421,6 +421,57 @@ export class ProductsService {
     return {
       message: 'Xóa sản phẩm thành công',
     };
+  }
+  async searchForChatbot(searchTerms: string[], limit = 10) {
+    const terms = [...new Set(
+      searchTerms
+        .map((term) => term.trim())
+        .filter((term) => term.length >= 2),
+    )];
+
+    if (terms.length === 0) {
+      return [];
+    }
+
+    const qb = this.productRepo
+      .createQueryBuilder('product')
+      .leftJoinAndSelect('product.farm', 'farm')
+      .leftJoinAndSelect('product.category', 'category')
+      .innerJoin(
+        'product.batches',
+        'batch',
+        `batch.approval_status = :batchStatus
+       AND batch.quantity > 0`,
+        { batchStatus: 'Approved' },
+      )
+      .where('farm.status = :farmStatus', {
+        farmStatus: 'approved',
+      })
+      .andWhere(
+        new Brackets((subQuery) => {
+          terms.forEach((term, index) => {
+            subQuery.orWhere(
+              `product.name LIKE :term${index}`,
+              { [`term${index}`]: `%${term}%` },
+            );
+          });
+        }),
+      )
+      .distinct(true)
+      .orderBy('product.id', 'DESC')
+      .take(Math.min(Math.max(limit, 1), 20));
+
+    const products = await qb.getMany();
+
+    return products.map((product) => ({
+      id: product.id,
+      name: product.name,
+      description: product.description,
+      price: Number(product.price),
+      categoryName: product.category?.name ?? null,
+      farmName: product.farm?.farm_name ?? null,
+      farmAddress: product.farm?.address ?? null,
+    }));
   }
   async findAllForAdmin(query: GetProductsDto) {
     const {

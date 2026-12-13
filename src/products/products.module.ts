@@ -11,11 +11,9 @@ import { ProductAdminController } from './admin/product-admin.comtroller';
 import { ProductSellerController } from './seller/product-seller.controller';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Product, Farm, Batch, Review, Category ])],
-  controllers: [ProductsController,
-    ProductAdminController,
-    ProductSellerController,
-  ],
+  imports: [TypeOrmModule.forFeature([Product, Farm, Batch, Review, Category])],
+  controllers: [ProductsController, ProductAdminController, ProductSellerController],
   providers: [ProductsService],
+  exports: [ProductsService],
 })
 export class ProductsModule {}
