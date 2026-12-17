@@ -18,6 +18,7 @@ import { UploadModule } from './upload/upload.module';
 import { ApprovalModule } from './approval/approval.module';
 import { CultivationLogsModule } from './cultivation-logs/cultivation-logs.module';
 import { GeminiModule } from './gemini/gemini.module';
+import { RealtimeModule } from './realtime/realtime.module';
 @Module({
   imports: [
     ServeStaticModule.forRoot({
@@ -45,6 +46,7 @@ import { GeminiModule } from './gemini/gemini.module';
     UsersModule,AuthModule,CategoryModule, FarmModule, 
     BatchModule, CartModule, OrderModule, PaymentModule, UploadModule,
     ApprovalModule, CultivationLogsModule, ProductsModule,GeminiModule,
+    RealtimeModule,
   ],
   controllers: [AppController],
   providers: [AppService],
